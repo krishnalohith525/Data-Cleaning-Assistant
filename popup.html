@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Cleaning Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <header class="app-header">
+            <div class="header-content">
+                <div class="app-icon">DA</div>
+
+                <div>
+                    <h2>Data Cleaning Assistant</h2>
+                    <p>Analyze, clean and validate your datasets</p>
+                </div>
+            </div>
+
+            <span class="version-label">v1.0</span>
+        </header>
+
+        <section class="upload-section">
+            <div class="upload-icon">📊</div>
+            <h2>Upload Your Dataset</h2>
+            <p>Select a CSV file to get started</p>
+
+            <input
+                type="file"
+                id="csvFile"
+                accept=".csv,text/csv"
+                hidden
+            >
+
+            <button id="uploadBtn" class="primary-btn">
+                Choose CSV File
+            </button>
+
+            <p id="fileName">No file selected</p>
+            <p id="errorMessage" class="error"></p>
+        </section>
+
+        <div
+            id="status"
+            class="status-message info"
+            role="status"
+            aria-live="polite"
+        >
+            Ready to upload your CSV dataset.
+        </div>
+
+        <section id="previewSection" class="preview-section hidden">
+            <h2>Dataset Overview</h2>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <span id="rowCount">0</span>
+                    <p>Rows</p>
+                </div>
+                <div class="stat-card">
+                    <span id="columnCount">0</span>
+                    <p>Columns</p>
+                </div>
+                <div class="stat-card">
+                    <span id="missingCount">0</span>
+                    <p>Missing Values</p>
+                </div>
+                <div class="stat-card">
+                    <span id="duplicateCount">0</span>
+                    <p>Duplicates</p>
+                </div>
+            </div>
+
+            <h2>Data Cleaning Options</h2>
+            <div class="cleaning-options">
+                <label>
+                    <input type="checkbox" id="removeDuplicates" checked>
+                    Remove duplicate rows
+                </label>
+
+                <label for="missingMethod">Handle missing values:</label>
+                <select id="missingMethod">
+                    <option value="none">Do not change</option>
+                    <option value="drop_rows">Remove rows with missing values</option>
+                    <option value="mean">Fill numeric values with mean</option>
+                    <option value="median">Fill numeric values with median</option>
+                    <option value="mode">Fill with most frequent value</option>
+                </select>
+
+                <label>
+                    <input type="checkbox" id="trimText" checked>
+                    Remove extra spaces
+                </label>
+                <label>
+                    <input type="checkbox" id="standardizeText">
+                    Standardize text capitalization
+                </label>
+
+                <hr>
+
+                <h4>Advanced Data Cleaning</h4>
+
+                <label>
+                    <input type="checkbox" id="convertNumeric">
+                    Convert selected column to numeric
+                </label>
+
+                <label for="numericColumnSelectClean">
+                    Select numeric column:
+                </label>
+
+                <select id="numericColumnSelectClean">
+                    <option value="">Select column</option>
+                </select>
+
+                <label for="dateColumnSelect">
+                    Select date column:
+                </label>
+
+                <select id="dateColumnSelect">
+                    <option value="">Do not convert dates</option>
+                </select>
+
+                <label for="outlierMethod">
+                    Outlier handling:
+                </label>
+
+                <select id="outlierMethod">
+                    <option value="none">Detect only</option>
+                    <option value="cap">Cap outliers using IQR</option>
+                    <option value="remove_rows">Remove rows containing outliers</option>
+                </select>
+
+                <hr>
+
+                <h4>Custom Numeric Validation</h4>
+
+                <label for="validationMin">
+                    Minimum allowed value:
+                </label>
+
+                <input
+                    type="number"
+                    id="validationMin"
+                    placeholder="Example: 0"
+                >
+
+                <label for="validationMax">
+                    Maximum allowed value:
+                </label>
+
+                <input
+                    type="number"
+                    id="validationMax"
+                    placeholder="Example: 1000000"
+                >
+            </div>
+
+            <button id="analyzeBtn" class="analyze-btn" disabled>
+                Analyze Dataset
+            </button>
+            <button id="resetBtn" class="reset-btn" type="button">
+                Reset Dataset
+            </button>
+
+            <h2>Original Dataset Preview</h2>
+            <div class="table-container">
+                <table id="dataTable"></table>
+            </div>
+
+            <button id="cleanBtn" class="clean-btn" disabled>
+                Apply Cleaning
+            </button>
+
+            <div id="cleaningResults" class="cleaning-results hidden">
+                <h2>Cleaning Results</h2>
+                <div id="resultDetails"></div>
+
+                <h2>Cleaned Dataset Preview</h2>
+                <div class="table-container">
+                    <table id="cleanedTable"></table>
+                </div>
+
+                <button id="downloadBtn" class="download-btn" disabled>
+                    Download Cleaned CSV
+                </button>
+
+                <div id="comparisonSection" class="comparison-section">
+                    <h3>Before &amp; After Comparison</h3>
+
+                    <div class="comparison-grid">
+                        <div class="comparison-card">
+                            <h4>Original Dataset</h4>
+                            <p>Rows: <span id="originalRows">0</span></p>
+                            <p>Missing Values: <span id="originalMissing">0</span></p>
+                            <p>Duplicates: <span id="originalDuplicates">0</span></p>
+                            <p>Quality Score: <strong id="originalScore">0</strong>/100</p>
+                        </div>
+
+                        <div class="comparison-card">
+                            <h4>Cleaned Dataset</h4>
+                            <p>Rows: <span id="cleanedRows">0</span></p>
+                            <p>Missing Values: <span id="cleanedMissing">0</span></p>
+                            <p>Duplicates: <span id="cleanedDuplicates">0</span></p>
+                            <p>Quality Score: <strong id="cleanedScore">0</strong>/100</p>
+                        </div>
+                    </div>
+
+                    <h3>Data Quality Improvement</h3>
+                    <p id="qualityImprovement">
+                        Complete cleaning to see improvements.
+                    </p>
+
+                    <button id="downloadReportBtn" class="report-btn">
+                        Download Quality Report
+                    </button>
+                </div>
+
+                <div id="visualizationSection" class="visualization-section">
+                    <h3>Data Visualization Dashboard</h3>
+
+                    <div class="chart-card">
+                        <h4>Missing Values by Column</h4>
+                        <canvas id="missingChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4>Duplicate vs Unique Records</h4>
+                        <canvas id="duplicateChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4>Data Quality Comparison</h4>
+                        <canvas id="qualityChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4>Numerical Data Distribution</h4>
+
+                        <select id="numericColumnSelect">
+                            <option value="">Select numerical column</option>
+                        </select>
+
+                        <canvas id="distributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <script src="chart.umd.js"></script>
+    <script src="popup.js"></script>
+
+</body>
+</html>
